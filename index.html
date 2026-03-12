@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Remote APIs Project</title>
+    <title>Name: Muhammad Jasim ID: 74407 </title>
+    <!-- Font icon -->  
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
+      
         * {
             margin: 0;
             padding: 0;
@@ -47,7 +49,6 @@
             transform: scale(1.05);
         }
 
-        /* Form sections (countries dropdown, RM search) */
         #section-countries, #filter-rm {
             max-width: 500px;
             margin: 20px auto;
@@ -84,7 +85,6 @@
             border-color: #007BFF;
         }
 
-        /* Grid container for results */
         #remote-data-container {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -94,7 +94,6 @@
             padding: 20px;
         }
 
-        /* Card style for each item */
         .card {
             border: 1px solid #ccc;
             padding: 15px;
@@ -129,7 +128,6 @@
     </style>
 </head>
 <body>
-    <!-- same HTML as before -->
     <h1>Remote APIs Explorer</h1>
 
     <div id="button-container">
@@ -161,5 +159,174 @@
     </section>
 
     <div id="remote-data-container"></div>
+
+    <script>
+       //DOM Elements
+        const buttonContainer = document.getElementById('button-container');
+        const countriesSection = document.getElementById('section-countries');
+        const rmSection = document.getElementById('filter-rm');
+        const dataContainer = document.getElementById('remote-data-container');
+        const regionSelect = document.getElementById('regionSelect');
+        const characterSearch = document.getElementById('characterSearch');
+
+        // Helper Functions
+        // Clear the data container and show a loading message
+        function setLoading() {
+            dataContainer.innerHTML = '<p class="no-results">Loading...</p>';
+        }
+
+        // Show error message
+        function showError(message) {
+            dataContainer.innerHTML = `<p class="no-results">⚠️ ${message}</p>`;
+        }
+
+        //Countries API
+        async function fetchCountriesData(region = 'europe') {
+            setLoading();
+            try {
+                const response = await fetch(`https://restcountries.com/v3.1/region/${region}`);
+                if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+                const data = await response.json();
+                displayCountriesData(data);
+            } catch (error) {
+                showError('Could not load countries. Please try again.');
+                console.error(error);
+            }
+        }
+
+        function displayCountriesData(countries) {
+            let html = '';
+            countries.forEach(country => {
+                html += `
+                    <div class="card">
+                        <img src="${country.flags.png}" alt="Flag of ${country.name.common}" width="100">
+                        <p><strong>${country.name.common}</strong></p>
+                        <p>Capital: ${country.capital ? country.capital[0] : 'N/A'}</p>
+                        <p>Population: ${country.population.toLocaleString()}</p>
+                        <p>Region: ${country.region}</p>
+                    </div>
+                `;
+            });
+            dataContainer.innerHTML = html;
+        }
+
+        //Users API
+        async function fetchUsersData() {
+            setLoading();
+            try {
+                const response = await fetch('https://jsonplaceholder.typicode.com/users');
+                if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+                const data = await response.json();
+                displayUsersData(data);
+            } catch (error) {
+                showError('Could not load users. Please try again.');
+                console.error(error);
+            }
+        }
+
+        function displayUsersData(users) {
+            let html = '';
+            users.forEach(user => {
+                html += `
+                    <div class="card">
+                        <p><strong>${user.name} (${user.username})</strong></p>
+                        <p>Email: <a href="mailto:${user.email}">${user.email}</a></p>
+                        <p>Website: <a href="http://${user.website}" target="_blank">${user.website}</a></p>
+                        <p>Address: ${user.address.street}, ${user.address.city}</p>
+                    </div>
+                `;
+            });
+            dataContainer.innerHTML = html;
+        }
+
+        //  Rick & Morty API
+        async function fetchRMData(name = '') {
+            setLoading();
+            try {
+                // Build URL with search parameter if name is provided
+                let url = 'https://rickandmortyapi.com/api/character';
+                if (name.trim() !== '') {
+                    url += `/?name=${encodeURIComponent(name.trim())}`;
+                }
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+                const data = await response.json();
+
+                // Handle case where API returns error (no results)
+                if (data.error) {
+                    dataContainer.innerHTML = `<p class="no-results">No characters found matching "${name}".</p>`;
+                    return;
+                }
+                displayRMData(data.results);
+            } catch (error) {
+                showError('Could not load Rick & Morty data. Please try again.');
+                console.error(error);
+            }
+        }
+
+        function displayRMData(characters) {
+            let html = '';
+            characters.forEach(character => {
+                html += `
+                    <div class="card">
+                        <img src="${character.image}" alt="${character.name}">
+                        <p><strong>${character.name}</strong></p>
+                        <p>Status: ${character.status}</p>
+                        <p>Species: ${character.species}</p>
+                    </div>
+                `;
+            });
+            dataContainer.innerHTML = html;
+        }
+
+       
+        buttonContainer.addEventListener('click', (e) => {
+         
+            countriesSection.style.display = 'none';
+            rmSection.style.display = 'none';
+
+            if (e.target.id === 'btn-countries') {
+                // Show countries dropdown and fetch default region (Europe)
+                countriesSection.style.display = 'block';
+                fetchCountriesData(regionSelect.value);
+            } else if (e.target.id === 'btn-users') {
+                fetchUsersData();
+            } else if (e.target.id === 'btn-rm') {
+                // Show Rick & Morty search box and fetch all characters initially
+                rmSection.style.display = 'block';
+                characterSearch.value = ''; // clear search field
+                fetchRMData();
+            }
+        });
+
+       
+        regionSelect.addEventListener('change', () => {
+            fetchCountriesData(regionSelect.value);
+        });
+
+        
+        let searchTimeout;
+        characterSearch.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const searchTerm = characterSearch.value.trim();
+                if (searchTerm === '') {
+                    // If search box is empty, fetch all characters
+                    fetchRMData();
+                } else {
+                    fetchRMData(searchTerm);
+                }
+            }, 300); // wait 300ms after last keystroke
+        });
+
+       
+        window.addEventListener('load', () => {
+            regionSelect.value = 'europe';
+            characterSearch.value = '';
+            countriesSection.style.display = 'none';
+            rmSection.style.display = 'none';
+            dataContainer.innerHTML = ''; // clear any previous data
+        });
+    </script>
 </body>
 </html>
