@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote APIs Project</title>
+    <!-- Font Awesome for optional icons (not required but nice) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <h1>Remote APIs Explorer</h1>
+
+    <!-- Button container (event delegation) -->
+    <div id="button-container" style="text-align: center; margin-bottom: 20px;">
+        <button class="btn" id="btn-countries">🌍 Load Countries</button>
+        <button class="btn" id="btn-users">👥 Load Users</button>
+        <button class="btn" id="btn-rm">👽 Load Rick & Morty</button>
+    </div>
+
+    <!-- Countries filter dropdown (hidden initially) -->
+    <section id="section-countries" style="display: none; max-width: 500px; margin: 20px auto; padding: 20px; background: #f9f9f9; border-radius: 8px;">
+        <h2>Countries by region</h2>
+        <div class="form-group">
+            <label for="regionSelect">Select a region:</label>
+            <select id="regionSelect">
+                <option value="africa">Africa</option>
+                <option value="americas">Americas</option>
+                <option value="asia">Asia</option>
+                <option value="europe" selected>Europe</option>
+                <option value="oceania">Oceania</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- Rick & Morty search box (hidden initially) -->
+    <section id="filter-rm" style="display: none; max-width: 500px; margin: 20px auto; padding: 20px; background: #f9f9f9; border-radius: 8px;">
+        <h2>Filter Rick & Morty characters</h2>
+        <div class="form-group">
+            <label for="characterSearch">Search characters:</label>
+            <input type="text" id="characterSearch" placeholder="e.g., Rick">
+        </div>
+    </section>
+
+    <!-- Container for displaying fetched data -->
+    <div id="remote-data-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; padding: 20px;"></div>
+</body>
+</html>
